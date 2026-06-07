@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>銀巷食光</title>
+
+<style>
+body{
+  background:#eee;
+  display:flex;
+  justify-content:center;
+  padding:20px;
+  font-family:"Noto Sans TC",sans-serif;
+}
+
+/* 手機 */
+.app{
+  width:100%;
+  max-width:430px;
+  height:90vh;
+  background:#f6efe7;
+  border-radius:30px;
+  overflow:hidden;
+  box-shadow:0 10px 30px rgba(0,0,0,0.2);
+  position:relative;
+}
+
+/* 頁面 */
+.page{
+  display:none;
+  height:100%;
+}
+.page.active{display:block;}
+
+/* header 固定 */
+.header{
+  text-align:center;
+  padding:30px 15px 15px; /* ⭐ 上方加大 */
+  font-size:clamp(28px, 5vw, 36px); /* ⭐ 響應式字體 */
+  font-weight:bold;
+  background:#f6efe7;
+  box-shadow:0 2px 8px rgba(0,0,0,0.05);
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+
+/* 可滑動區 */
+.content{
+  height:calc(100% - 120px);
+  overflow:auto;
+  padding:15px;
+}
+
+/* 卡片 */
+.card{
+  background:white;
+  border-radius:20px;
+  padding:15px;
+  margin-bottom:15px;
+  box-shadow:0 5px 12px rgba(0,0,0,0.08);
+}
+
+/* 統計 */
+.stats{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.big{font-size:28px;}
+.orange{color:#ff6a00;}
+.green{color:#2e9f4f;}
+.yellow{color:#d9a400;}
+.gray{color:#555;}
+
+/* 按鈕 */
+.btn{
+  width:100%;
+  padding:14px;
+  border-radius:18px;
+  margin-top:10px;
+  border:none;
+}
+.btn-orange{
+  background:linear-gradient(90deg,#ff8a00,#ff5e00);
+  color:white;
+}
+.btn-outline{
+  border:2px solid #ff6a00;
+  background:white;
+  color:#ff6a00;
+}
+.btn-outline.active{
+  background:#ff6a00;
+  color:white;
+}
+
+/* 表情 */
+.face-box{
+  display:flex;
+  justify-content:center;
+}
+.face{
+  font-size:28px;
+  margin:5px;
+  padding:6px;
+  border-radius:50%;
+  border:2px solid transparent;
+}
+.face.active{
+  border:2px solid #ff6a00;
+}
+
+/* 清單 */
+.list-item{
+  display:flex;
+  justify-content:space-between;
+}
+.tag{padding:5px 10px;border-radius:10px;}
+.done{background:#d9f2df;color:#2e9f4f;}
+.pending{background:#ffe8cc;color:#ff6a00;}
+.error{background:#ffd6d6;color:#d40000;}
+
+/* 菜單 */
+.menu-item{
+  display:flex;
+  justify-content:space-between;
+}
+.a{color:#ff6a00;}
+.b{color:#2e9f4f;}
+
+/* 導覽 */
+.nav{
+  position:absolute;
+  bottom:0;
+  width:100%;
+  display:flex;
+  background:#f2e9df;
+}
+.nav button{
+  flex:1;
+  border:none;
+  background:none;
+  padding:10px;
+  font-size:24px; /* ⭐ 放大 */
+}
+.nav button.active{
+  color:#ff6a00;
+  font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- ===== 總覽 ===== -->
+<div class="page active" id="home">
+  <div class="header">銀巷食光</div>
+  <div class="content">
+
+    <div class="stats">
+      <div class="card">今日份數<br><span class="big orange">12</span></div>
+      <div class="card">已送份數<br><span class="big green">5</span></div>
+      <div class="card">未送份數<br><span class="big yellow">7</span></div>
+      <div class="card">異常份數<br><span class="big gray">0</span></div>
+    </div>
+
+    <div class="card">王志工，早安！今天適合送餐 ☀️</div>
+
+    <button class="btn btn-orange" onclick="goPage('checkin')">開始今日送餐</button>
+    <button class="btn btn-outline" onclick="goPage('menu')">查看本週菜單</button>
+
+  </div>
+</div>
+
+<!-- ===== 清單 ===== -->
+<div class="page" id="list">
+  <div class="header">送餐清單</div>
+  <div class="content" id="listContainer"></div>
+</div>
+
+<!-- ===== 打卡 ===== -->
+<div class="page" id="checkin">
+  <div class="header">送餐打卡</div>
+  <div class="content">
+
+    <div class="card">
+      李爺爺
+
+      <div>
+        <button class="btn btn-outline" onclick="selectBtn(this)">已送達</button>
+        <button class="btn btn-outline" onclick="selectBtn(this)">未送達</button>
+      </div>
+
+      <div class="face-box">
+        <div class="face" onclick="selectFace(this)">😊</div>
+        <div class="face" onclick="selectFace(this)">🙂</div>
+        <div class="face" onclick="selectFace(this)">😐</div>
+        <div class="face" onclick="selectFace(this)">😟</div>
+        <div class="face" onclick="selectFace(this)">😣</div>
+      </div>
+
+      <button class="btn btn-orange">確認</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== 菜單 ===== -->
+<div class="page" id="menu">
+  <div class="header">本週菜單</div>
+
+  <!-- ⭐ 限制高度讓它需要滑動 -->
+  <div class="content" style="max-height:500px;">
+
+    <div class="card menu-item">
+      <div>5/19 週一</div>
+      <div><div class="a">A 滷雞腿飯 720</div><div class="b">B 豆腐飯 650</div></div>
+    </div>
+
+    <div class="card menu-item">
+      <div>5/20 週二</div>
+      <div><div class="a">A 排骨飯 730</div><div class="b">B 杏鮑菇 640</div></div>
+    </div>
+
+    <div class="card menu-item">
+      <div>5/21 週三</div>
+      <div><div class="a">A 魚排飯 710</div><div class="b">B 咖哩 630</div></div>
+    </div>
+
+    <div class="card menu-item">
+      <div>5/22 週四</div>
+      <div><div class="a">A 雞肉飯 700</div><div class="b">B 蔬菜 620</div></div>
+    </div>
+
+    <div class="card menu-item">
+      <div>5/23 週五</div>
+      <div><div class="a">A 牛肉飯 750</div><div class="b">B 豆包 630</div></div>
+    </div>
+
+    <div class="card menu-item">
+      <div>5/24 週六</div>
+      <div><div class="a">A 雞排飯 720</div><div class="b">B 青菜 600</div></div>
+    </div>
+
+    <div class="card menu-item">
+      <div>5/25 週日</div>
+      <div><div class="a">A 排骨飯 710</div><div class="b">B 素菜 620</div></div>
+    </div>
+
+    
+
+  </div>
+</div>
+
+<!-- ===== 導覽 ===== -->
+<div class="nav">
+  <button class="active" onclick="goPage('home',this)">總覽</button>
+  <button onclick="goPage('list',this)">清單</button>
+  <button onclick="goPage('checkin',this)">打卡</button>
+  <button onclick="goPage('menu',this)">菜單</button>
+</div>
+
+</div>
+
+<script>
+
+function goPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  if(el) el.classList.add('active');
+}
+
+// 清單資料
+const data=[
+  {name:"陳奶奶",status:"done"},
+  {name:"李爺爺",status:"pending"},
+  {name:"張奶奶",status:"pending"},
+  {name:"王爺爺",status:"done"},
+  {name:"吳奶奶",status:"error"}
+];
+
+const container=document.getElementById("listContainer");
+data.forEach(d=>{
+  let tag="";
+  if(d.status==="done") tag='<span class="tag done">已送達</span>';
+  if(d.status==="pending") tag='<span class="tag pending">未送達</span>';
+  if(d.status==="error") tag='<span class="tag error">異常</span>';
+
+  const div=document.createElement("div");
+  div.className="card list-item";
+  div.innerHTML=`<div>${d.name}</div>${tag}`;
+  container.appendChild(div);
+});
+
+// 按鈕
+function selectBtn(el){
+  el.parentNode.querySelectorAll('.btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// 表情
+function selectFace(el){
+  document.querySelectorAll('.face').forEach(f=>f.classList.remove('active'));
+  el.classList.add('active');
+}
+
+</script>
+
+</body>
+</html>
